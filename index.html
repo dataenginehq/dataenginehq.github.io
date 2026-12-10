@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataEngine: Revenue Guard and data tools</title>
+<meta name="description" content="DataEngine is an independent developer brand. Revenue Guard is a read-only check of the pages a WooCommerce store earns from, in free pilot for agencies.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="./">DataEngine</a>
+  <nav>
+    <a href="#revenue-guard">Revenue Guard</a>
+    <a href="#pilot">Free pilot</a>
+    <a href="#apify">Apify tools</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+<section class="wrap hero">
+  <p class="eyebrow">Revenue Guard · pilot stage</p>
+  <h1>Catch the quiet breakages on the pages your clients' stores earn from.</h1>
+  <p class="lead">A read-only check of product, category, landing, cart and checkout-entry pages on WordPress and WooCommerce sites, built for agencies that look after many client stores.</p>
+  <p class="cta"><a class="button" href="mailto:dataenginehq@gmail.com?subject=Revenue%20Guard%20pilot">Ask about the free pilot</a> <a class="link" href="demo-report.pdf">See a sample report (synthetic data, PDF)</a></p>
+</section>
+
+<section class="wrap" id="revenue-guard">
+  <h2>The problem</h2>
+  <div class="grid3">
+    <div><h3>Pages break silently</h3><p>A plugin update, a theme change or a migration leaves a category page returning an error or a redirect loop. Uptime monitors still see the home page as up.</p></div>
+    <div><h3>Search and ads lose the page</h3><p>A stray <code>noindex</code> or a canonical still pointing at staging goes live, and nobody notices until traffic drops.</p></div>
+    <div><h3>Tracking quietly disappears</h3><p>The GTM, GA4 or Meta Pixel tag goes missing from a landing page, or loads twice, and campaign reporting drifts.</p></div>
+  </div>
+
+  <h2>What Revenue Guard checks</h2>
+  <ul class="checks">
+    <li>Key pages (home, category, product, landing, cart, checkout entry) returning errors or redirect loops</li>
+    <li>A stray <code>noindex</code>, or a canonical pointing to staging or another domain</li>
+    <li>Broken internal links from key pages</li>
+    <li>Price 0 or a missing price in product structured data</li>
+    <li>The GTM / GA4 / Meta Pixel IDs you expect: missing or loaded twice</li>
+  </ul>
+  <p>You get a first report, then a short digest of new and resolved findings after each check.</p>
+
+  <h2>How it behaves</h2>
+  <ul class="checks">
+    <li><strong>Only with permission.</strong> The site owner places a token file or meta tag that we provide. No token, no check.</li>
+    <li><strong>Read-only.</strong> GET requests only, at a low rate, respecting <code>robots.txt</code>, with a User-Agent that names DataEngine and gives a contact address.</li>
+    <li><strong>No personal data.</strong> Reports contain URLs, status codes and tag IDs only.</li>
+  </ul>
+
+  <h2>Current limitations</h2>
+  <ul class="checks limits">
+    <li>It reads the HTML the server sends and does not run JavaScript, so it <strong>cannot prove that events reach Google or Meta</strong>.</li>
+    <li>It does not add to cart, log in or place orders, and it goes no further into checkout than loading the entry page.</li>
+    <li>No dashboard, no instant alerts and no white-label yet. Reports are sent by email.</li>
+    <li>WordPress and WooCommerce only; no Shopify support.</li>
+    <li>It is not a security scanner and not an uptime monitor.</li>
+  </ul>
+</section>
+
+<section class="wrap band" id="pilot">
+  <h2>Free Design Partner Pilot</h2>
+  <p>Revenue Guard is being tested with a small number of agencies before it becomes a paid service.</p>
+  <table>
+    <tr><th>Price</th><td>Free. No payment is requested or accepted.</td></tr>
+    <tr><th>Length</th><td>7 days</td></tr>
+    <tr><th>Scope</th><td>Up to 3 sites of one agency</td></tr>
+    <tr><th>Places</th><td>At most 3 pilots at the same time</td></tr>
+    <tr><th>You get</th><td>A first report, a check every business day with change digests, and a final report</td></tr>
+    <tr><th>We ask</th><td>A 20-minute call about how you catch these problems today, and whether this would be worth paying for</td></tr>
+  </table>
+  <p class="cta"><a class="button" href="mailto:dataenginehq@gmail.com?subject=Revenue%20Guard%20pilot">Apply by email</a> <a class="link" href="demo-report.pdf">Sample report (PDF, synthetic data)</a></p>
+</section>
+
+<section class="wrap" id="apify">
+  <h2>Data tools on Apify</h2>
+  <p>Two tools by DataEngine, available in Apify Store with pay-per-event pricing. Current prices are on each tool's Pricing tab.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>AI Crash Simulator</h3>
+      <p>Static analysis and deterministic fault simulation for exported n8n workflows. It shows what happens when an API returns 429 or 503, times out, or a webhook repeats: retry loops, duplicate writes, missing error branches and cost against a budget.</p>
+      <p class="small">Nothing from your workflow is executed: no HTTP requests and no AI calls. A clean report covers only modelled paths and is not a safety guarantee.</p>
+      <p><a href="https://apify.com/dataengine/ai-crash-simulator">Open on Apify →</a></p>
+    </div>
+    <div class="card">
+      <h3>Dataset Quality Gate</h3>
+      <p>Deduplicate, normalise and validate Apify datasets, CSV, JSON and JSONL. You get clean rows, rejected rows with reasons, and a 0–100 quality score with a PASS/FAIL gate for your pipeline.</p>
+      <p class="small">Hosted runs process up to 10,000 rows. It does not verify that mailboxes exist.</p>
+      <p><a href="https://apify.com/dataengine/dataset-quality-gate">Open on Apify →</a></p>
+    </div>
+  </div>
+  <p>Example inputs: <a href="https://github.com/dataenginehq/dataengine-examples">github.com/dataenginehq/dataengine-examples</a></p>
+</section>
+
+<section class="wrap" id="contact">
+  <h2>Who we are</h2>
+  <p>DataEngine is the brand of an independent developer, <strong>Seyran Zhamkochyan</strong>. It is not a registered company yet. That's why the Revenue Guard pilot is free and no payments are accepted.</p>
+  <p>Contact: <a href="mailto:dataenginehq@gmail.com">dataenginehq@gmail.com</a></p>
+</section>
+</main>
+
+<footer class="wrap foot">
+  <p>© 2026 DataEngine · <a href="privacy.html">Privacy</a> · <a href="mailto:dataenginehq@gmail.com">dataenginehq@gmail.com</a></p>
+</footer>
+</body>
+</html>
