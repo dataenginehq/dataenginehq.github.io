@@ -49,3 +49,9 @@ th { width: 120px; color: var(--muted); font-weight: 600; }
 @media (max-width: 560px) {
   .top nav a { margin: 0 14px 0 0; }
 }
+
+a, code, td { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  th { width: 84px; }
+  .band { border-radius: 0; }
+}

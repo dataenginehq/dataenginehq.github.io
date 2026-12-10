@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DataEngine: Revenue Guard and data tools</title>
-<meta name="description" content="DataEngine is an independent developer brand. Revenue Guard is a read-only check of the pages a WooCommerce store earns from, in free pilot for agencies.">
+<title>DataEngine Revenue Guard: WooCommerce revenue-page checks for agencies</title>
+<meta name="description" content="Read-only checks of the pages WooCommerce stores earn from: errors, stray noindex, staging canonicals, broken links, price 0 and missing or doubled GTM, GA4 and Meta tags. Free 7-day pilot for agencies.">
+<link rel="canonical" href="https://dataenginehq.github.io/">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DataEngine">
+<meta property="og:title" content="DataEngine Revenue Guard: WooCommerce revenue-page checks for agencies">
+<meta property="og:description" content="Read-only checks of the pages WooCommerce stores earn from. Free 7-day pilot for agencies, up to 3 sites.">
+<meta property="og:url" content="https://dataenginehq.github.io/">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,14 +50,15 @@
     <li>Broken internal links from key pages</li>
     <li>Price 0 or a missing price in product structured data</li>
     <li>The GTM / GA4 / Meta Pixel IDs you expect: missing or loaded twice</li>
+    <li>Also: TLS certificate close to expiry, HTTP not redirecting to HTTPS, scripts loaded over plain HTTP, key products marked out of stock</li>
   </ul>
   <p>You get a first report, then a short digest of new and resolved findings after each check.</p>
 
   <h2>How it behaves</h2>
   <ul class="checks">
-    <li><strong>Only with permission.</strong> The site owner places a token file or meta tag that we provide. No token, no check.</li>
-    <li><strong>Read-only.</strong> GET requests only, at a low rate, respecting <code>robots.txt</code>, with a User-Agent that names DataEngine and gives a contact address.</li>
-    <li><strong>No personal data.</strong> Reports contain URLs, status codes and tag IDs only.</li>
+    <li><strong>Only with permission.</strong> The site owner confirms it with a verification file at <code>/.well-known/</code> or a DNS TXT record containing a token we provide, or with a signed authorisation. Without it, the site gets no requests.</li>
+    <li><strong>Read-only.</strong> GET requests only: no forms, no cookies, no logins. At most one request per second, with a User-Agent that names DataEngine and gives a contact address. <code>robots.txt</code> is respected; key pages are checked despite it only if the owner agrees to that in writing.</li>
+    <li><strong>Designed not to store personal data.</strong> Page bodies are not kept. Reports contain paths without query strings, status codes and tag IDs.</li>
   </ul>
 
   <h2>Current limitations</h2>
@@ -56,8 +66,8 @@
     <li>It reads the HTML the server sends and does not run JavaScript, so it <strong>cannot prove that events reach Google or Meta</strong>.</li>
     <li>It does not add to cart, log in or place orders, and it goes no further into checkout than loading the entry page.</li>
     <li>No dashboard, no instant alerts and no white-label yet. Reports are sent by email.</li>
-    <li>WordPress and WooCommerce only; no Shopify support.</li>
-    <li>It is not a security scanner and not an uptime monitor.</li>
+    <li>WordPress and WooCommerce only. Shopify sites are excluded.</li>
+    <li>Timings come from a single sample. It is not a security test, not an uptime monitor and not legal or compliance advice.</li>
   </ul>
 </section>
 
@@ -77,7 +87,7 @@
 
 <section class="wrap" id="apify">
   <h2>Data tools on Apify</h2>
-  <p>Two tools by DataEngine, available in Apify Store with pay-per-event pricing. Current prices are on each tool's Pricing tab.</p>
+  <p>Two tools by DataEngine, available in Apify Store. They are paid tools billed by Apify with pay-per-event pricing; current prices are on each tool's Pricing tab. The free-pilot, no-payment arrangement above applies to Revenue Guard only.</p>
   <div class="grid2">
     <div class="card">
       <h3>AI Crash Simulator</h3>
@@ -97,7 +107,7 @@
 
 <section class="wrap" id="contact">
   <h2>Who is behind DataEngine</h2>
-  <p>DataEngine is the brand of an independent developer, <strong>Seyran Zhamkochyan</strong>. It is not a registered company yet. That's why the Revenue Guard pilot is free and no payments are accepted.</p>
+  <p>DataEngine is the brand of an independent developer, <strong>Seyran Zhamkochyan</strong>. It is not a registered company yet. That's why the Revenue Guard pilot is free and no direct payments for Revenue Guard are accepted. The Apify tools are billed through Apify.</p>
   <p>Contact: <a href="mailto:dataenginehq@gmail.com">dataenginehq@gmail.com</a></p>
 </section>
 </main>
