@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing an n8n workflow for HTTP 503, timeouts, retries and repeated webhooks · DataEngine</title>
+<meta name="description" content="How a retried POST in n8n can create duplicate orders, how to deduplicate webhooks, add an error path, and reproduce 503 and timeout failures locally with a small mock API.">
+<link rel="canonical" href="https://dataenginehq.github.io/resources/testing-n8n-workflows-for-failure.html">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="DataEngine">
+<meta property="og:title" content="Testing an n8n workflow for HTTP 503, timeouts, retries and repeated webhooks">
+<meta property="og:description" content="Duplicate writes from retries, repeated webhooks, missing error paths, and a mock API to reproduce them.">
+<meta property="og:url" content="https://dataenginehq.github.io/resources/testing-n8n-workflows-for-failure.html">
+<meta property="article:published_time" content="2026-12-10">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../">DataEngine</a>
+  <nav>
+    <a href="../">Home</a>
+    <a href="./">Resources</a>
+    <a href="../#contact">Contact</a>
+  </nav>
+</header>
+<main class="wrap article">
+<p class="eyebrow">Resources · n8n</p>
+<h1>Testing an n8n workflow for HTTP 503, timeouts, retries and repeated webhooks</h1>
+<p class="small">Seyran Zhamkochyan, DataEngine · 10 December 2026</p>
+
+<p>Most n8n workflows are tested on the happy path: you click <em>Execute workflow</em>, the webhook fires, every HTTP Request node gets a 200, and everything is green. The workflow you ship has to survive worse days:</p>
+<ul class="checks">
+  <li>the CRM returns <strong>429</strong> for a minute;</li>
+  <li>the order API answers <strong>503</strong>;</li>
+  <li>a slow AI call <strong>times out</strong>;</li>
+  <li>the same <strong>webhook arrives twice</strong>.</li>
+</ul>
+<p>Each of these forces a decision. Does the node retry? Does the retry repeat a write that already went through? Is there an error path, or does the execution just stop halfway? This guide walks through a small workflow, the four failures, the fixes, and a way to reproduce each failure on your own machine.</p>
+
+<h2>The example workflow</h2>
+<p>A six-node order flow from our public <a href="https://github.com/dataenginehq/dataengine-examples/blob/main/n8n/order-workflow-input.json">example file</a>:</p>
+<pre><code>Webhook (POST)
+  → Create order        (HTTP POST /orders, Retry On Fail, Max Tries 3, Wait 1000 ms)
+  → Create order again  (HTTP POST /orders, Retry On Fail, Max Tries 3, Wait 1000 ms)
+  → AI Agent
+  → IF approved         (true → Notify team, false → back to Create order)
+  → Notify team         (HTTP POST)</code></pre>
+<p>"Create order again" is there on purpose. It stands for something common in real workflows: a copied node, or a second integration that writes the same object.</p>
+
+<h2>Failure 1: a 503 on a write that is retried</h2>
+<p><em>Retry On Fail</em> with <em>Max Tries: 3</em> is a sensible default for reads. On a <strong>POST</strong> it has a sharp edge. If the server created the order but the response failed (a 503 from a proxy, a dropped connection, a timeout after the commit), n8n sees a failure and sends the POST again. You can end up with <strong>two or three orders</strong> for one webhook.</p>
+<p><strong>Fixes:</strong></p>
+<ul class="checks">
+  <li>Send an <strong>idempotency key</strong> (for example the incoming order ID as a header) if the API supports one. Many payment and order APIs do.</li>
+  <li>Otherwise <strong>find before create</strong>: look the object up by a stable ID and create it only if it is missing.</li>
+  <li>Keep retries on writes only where one of the two is in place.</li>
+</ul>
+
+<h2>Failure 2: a timeout</h2>
+<p>A timeout is the most ambiguous failure, because you don't know whether the request was processed. Treat it exactly like failure 1 for writes. Set an explicit <em>Timeout</em> in the HTTP Request node's options, so a hanging API fails in a predictable time.</p>
+<p>For slow AI calls, also check the cost: every retry of an AI node is another paid call.</p>
+
+<h2>Failure 3: the same webhook twice</h2>
+<p>Many senders retry a webhook if they don't get a quick 2xx. If the start of your workflow doesn't deduplicate, the whole chain runs twice and every write downstream doubles.</p>
+<p><strong>Fix:</strong> right after the trigger, check a stable event or order ID and stop if you've already seen it. Two options inside n8n:</p>
+<ol>
+  <li>The <strong>Remove Duplicates</strong> node, operation <em>Remove Items Processed in Previous Executions</em>, <em>Keep Items Where: Value Is New</em>, deduplicating on the order ID. It is available since n8n 1.64; by default it remembers 10,000 values. It does not catch repeats inside the same input, so chain a second Remove Duplicates node (<em>Remove Items Repeated Within Current Input</em>) if one request can contain the same order twice.</li>
+  <li>A <strong>Code</strong> node with workflow static data, if you need custom logic:</li>
+</ol>
+<pre><code>// Code node, "Run Once for All Items", directly after the Webhook node
+const seen = $getWorkflowStaticData('global');
+seen.orderIds = seen.orderIds || {};
+const fresh = [];
+for (const item of $input.all()) {
+  const id = item.json.body?.order_id;
+  if (!id || seen.orderIds[id]) continue;   // no ID or already processed: drop
+  seen.orderIds[id] = Date.now();
+  fresh.push(item);
+}
+return fresh;</code></pre>
+<p class="small">Static data is saved only for executions of an active workflow started by a trigger or webhook, not for manual test runs, and it grows until you prune it. Two copies of the same webhook arriving at the same moment can both pass. For money-related writes, a database table with a unique constraint on the order ID is the stronger option.</p>
+<p>Also respond to the webhook quickly (in the Webhook node, respond immediately or use a Respond to Webhook node early), then do the slow work. A sender that gets its 2xx in time has less reason to retry.</p>
+
+<h2>Failure 4: no error path</h2>
+<p>When an HTTP node fails after its retries and nothing handles the error, the execution stops in the middle. In the example, the order may exist, but the team is never notified and nobody knows.</p>
+<p><strong>Fixes (pick at least one):</strong></p>
+<ul class="checks">
+  <li>In the node's settings, set <strong>On Error</strong> to <em>Continue (using error output)</em> and route that output to an alert.</li>
+  <li>Set an <strong>Error Workflow</strong> in the workflow settings. It starts with an <strong>Error Trigger</strong> node and can post the failed execution's details to Slack or email.</li>
+</ul>
+
+<h2>Two problems that don't need a failure at all</h2>
+<ul class="checks">
+  <li><strong>Two identical writes in a row.</strong> "Create order" followed by "Create order again" duplicates the order on every run, even on the happy path. Delete the second write or make it an update.</li>
+  <li><strong>A loop without a bound.</strong> The IF branch that loops back, combined with retries and an AI call on every pass, can run (and bill) far longer than you expect. Add a counter and a maximum.</li>
+</ul>
+
+<h2>Reproduce the failures locally with a mock API</h2>
+<p>You don't want to test duplicate orders against a real order API. <a href="mock_orders.py">mock_orders.py</a> is a short mock order API (Python 3, standard library only). It stores every order <em>before</em> answering, which is exactly the situation that makes retries dangerous:</p>
+<table>
+  <tr><th>Request</th><td>Behaviour</td></tr>
+  <tr><th><code>POST /orders</code></th><td>stores the order, answers 201</td></tr>
+  <tr><th><code>POST /orders?fail=503</code></th><td>stores the order, then answers 503</td></tr>
+  <tr><th><code>POST /orders?slow=40</code></th><td>stores the order, waits 40 seconds, then answers</td></tr>
+  <tr><th><code>GET /orders</code></th><td>lists everything stored, so you can count duplicates</td></tr>
+</table>
+<ol>
+  <li>Run <code>python mock_orders.py</code>. It listens on <code>http://127.0.0.1:8765</code>. If n8n runs in Docker, change the address in the script to <code>0.0.0.0</code> and call <code>http://host.docker.internal:8765</code> from n8n.</li>
+  <li>Point "Create order" at <code>/orders?fail=503</code>, keep <em>Retry On Fail</em> with 3 tries, and run the workflow once. <code>GET /orders</code> now shows three copies of one order.</li>
+  <li>Point it at <code>/orders?slow=40</code> and set the node's <em>Timeout</em> to 10,000 ms. Same result: the node fails, the orders exist.</li>
+  <li>Send the same webhook payload twice (for example with <code>curl</code> to your test webhook URL) and check whether your deduplication step stops the second run.</li>
+  <li>Add your fixes and repeat until <code>GET /orders</code> shows one order per webhook and every failure reaches an alert.</li>
+</ol>
+<p class="small">When we ran the script, three POST requests (one normal, one with <code>?fail=503</code>, one with <code>?slow=4</code> and a 2-second client timeout) gave 201, 503 and a client timeout, and <code>GET /orders</code> reported 3 stored orders.</p>
+<p>Pinned data is the other quick tool: pin a 200 response on a node to test the happy path, then pin an error-shaped response to exercise the error output.</p>
+
+<h2>Checklist</h2>
+<ul class="checks">
+  <li>Every retried write has an idempotency key or a find-before-create step.</li>
+  <li>Every write node has an error output or an Error Workflow behind it.</li>
+  <li>HTTP nodes that can hang have an explicit timeout.</li>
+  <li>The webhook start deduplicates on a stable ID.</li>
+  <li>No unintended duplicate write nodes.</li>
+  <li>Every loop has a maximum.</li>
+  <li>AI calls inside retries or loops are counted in your cost estimate.</li>
+</ul>
+
+<h2>Reading the graph automatically: AI Crash Simulator</h2>
+<p>Disclosure: this is our tool. Everything above works without it.</p>
+<p><a href="https://apify.com/dataengine/ai-crash-simulator">AI Crash Simulator</a> is an Apify Actor that automates the "read the graph" part of this review. You give it an exported n8n workflow and a list of faults (HTTP 503, timeout, repeated webhook, retry exhaustion, loops and others). It simulates each fault on a model of the workflow and reports possible retry loops, duplicate-write paths, missing error handlers, unreachable nodes and risky retry windows, plus a cost estimate from per-call prices you provide.</p>
+<p>What it does <strong>not</strong> do, so you can judge whether it fits:</p>
+<ul class="checks limits">
+  <li>It does not run your workflow: no HTTP requests, no AI calls, no code. HTTP nodes get mock responses; AI nodes are abstract calls.</li>
+  <li>Merge, Code, Execute Workflow and provider internals are not verified, and expressions are not evaluated.</li>
+  <li>A clean report covers only the modelled paths. It is not a guarantee that the workflow is safe.</li>
+  <li>The Basic tier handles up to 20 nodes and 4 scenarios; larger workflows need a larger tier selected explicitly.</li>
+</ul>
+<p>It is a paid tool billed by Apify per report; prices depend on your Apify plan and are listed on the Actor's Pricing tab. The example workflow in this guide is a ready-made input: <a href="https://github.com/dataenginehq/dataengine-examples/blob/main/n8n/order-workflow-input.json">order-workflow-input.json</a>.</p>
+
+<p class="small">This guide was written with the help of AI and fact-checked by the author. The n8n option names were checked against the n8n documentation in December 2026; labels can differ between n8n versions. Questions or corrections: <a href="mailto:dataenginehq@gmail.com">dataenginehq@gmail.com</a>.</p>
+</main>
+<footer class="wrap foot">
+  <p>© 2026 DataEngine · <a href="./">Resources</a> · <a href="../privacy.html">Privacy</a> · <a href="mailto:dataenginehq@gmail.com">dataenginehq@gmail.com</a></p>
+</footer>
+</body>
+</html>
