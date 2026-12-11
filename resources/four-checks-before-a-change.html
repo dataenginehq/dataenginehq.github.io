@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four checks before changing automation, retrieval or pricing · DataEngine</title>
+<meta name="description" content="Work through synthetic examples for n8n retry safety, RAG release comparisons, supplier pricing and retail demand gaps.">
+<link rel="canonical" href="https://dataenginehq.github.io/resources/four-checks-before-a-change.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../">DataEngine</a>
+  <nav><a href="./">Resources</a> <a href="../#apify">Apify tools</a></nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Four checks before changing automation, retrieval or pricing</h1>
+    <p class="lead">Use these examples to decide what to review before shipping a change. You can read the examples without a store, workflow, or customer account.</p>
+    <nav aria-label="Examples">
+      <a href="#workflow">Retrying a workflow</a> · <a href="#rag">Updating retrieval</a> · <a href="#supplier">Repricing a catalog</a> · <a href="#demand">Reviewing demand</a>
+    </nav>
+  </section>
+  <section id="workflow">
+    <h2>Retrying an n8n workflow</h2>
+    <p>Test the case where the receiving API records a write and the caller times out waiting for the response. Count committed writes after the same event is delivered twice. For an order workflow, the expected count is one. Where the receiver supports idempotency, send the same stable event key on both attempts. Otherwise, check the write status before authorizing a replay.</p>
+    <p>The sample flags multiple paths that can write the same order. Use static findings to choose a small staging test. Confirmation still requires observing the receiving system.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/n8n/order-workflow-input.json">Inspect the synthetic workflow</a> · <a href="https://apify.com/dataengine/ai-crash-simulator">Open AI Crash Simulator</a></p>
+  </section>
+  <section id="rag">
+    <h2>Updating a RAG retriever</h2>
+    <p>Keep your judged questions and expected document versions fixed. Export the top three hits for each query from both releases. In the sample, average Recall@3 falls from 1.0 to 0.5. The failing query still finds an outdated refund policy. Review the version mismatch before comparing answer wording.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/rag-release-verification/output.json">Inspect the synthetic report</a> · <a href="https://apify.com/dataengine/rag-release-verification">Try the free demo</a>. An eligible completed audit costs $1.50.</p>
+  </section>
+  <section id="supplier">
+    <h2>Repricing after a supplier quote update</h2>
+    <p>In the sample, FILTER-01 costs $1.50 more per unit and previously sold 400 units. Its projected gross-profit loss is $600. VALVE-02 costs $8 more per unit and sold only 20 units. Its projected loss is $160. At the same selling price and volume, FILTER-01 is the first review.</p>
+    <p>Convert packs to sellable units before comparing costs. Put duplicates and currency mismatches in a manual review queue. Approve any price changes separately.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/supplier-margin-impact/output.csv">Inspect the synthetic CSV</a> · <a href="https://apify.com/dataengine/supplier-margin-impact">Try the free demo</a>. An eligible completed audit costs $2.00.</p>
+  </section>
+  <section id="demand">
+    <h2>Reviewing a demand and sales gap</h2>
+    <p>Compare the same market, category and dates. In the sample, search interest for Filters rises 50% and units sold fall 15%. The 65 percentage-point gap is a reason to review stock availability, pricing and merchandising. Record the review outcome before changing the assortment.</p>
+    <p>Use comparable Google Trends series and exclude periods with missing data. Keep the interest index and unit sales in separate columns.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/demand-sell-through-monitor/output.csv">Inspect the synthetic CSV</a> · <a href="https://apify.com/dataengine/demand-sell-through-monitor">Try the free demo</a>. An eligible completed audit costs $2.00.</p>
+  </section>
+  <section class="band">
+    <h2>Try with your own exports</h2>
+    <p>Use an empty JSON object for the three free audit demos. Set General resource access to <strong>Restricted</strong> before uploading private data. For questions about input fields, <a href="mailto:dataenginehq@gmail.com?subject=DataEngine%20audit%20question">write to DataEngine</a>.</p>
+  </section>
+</main>
+<footer class="wrap foot">
+  <p>© 2026 DataEngine · <a href="../">Home</a> · <a href="../privacy.html">Privacy</a></p>
+</footer>
+</body>
+</html>
