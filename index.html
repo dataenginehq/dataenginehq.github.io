@@ -89,7 +89,28 @@
 
 <section class="wrap" id="apify">
   <h2>Data tools on Apify</h2>
-  <p>Two tools by DataEngine, available in Apify Store. They are paid tools billed by Apify with pay-per-event pricing; current prices are on each tool's Pricing tab. The free-pilot, no-payment arrangement above applies to Revenue Guard only.</p>
+  <p>DataEngine tools use Apify's pay-per-event pricing. See the Pricing tab of each released tool for current charges.</p>
+  <div class="grid3">
+    <article class="card">
+      <h3>Supplier Margin Impact</h3>
+      <p>Compare old and new supplier quotes and rank SKUs by projected gross-profit loss before repricing.</p>
+      <p class="small">Free synthetic demo. $2.00 per completed eligible audit. Projections hold sales volume and retail price constant.</p>
+      <p><a href="https://apify.com/dataengine/supplier-margin-impact">Open on Apify</a> · <a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/supplier-margin-impact/output.csv">Sample report</a></p>
+    </article>
+    <article class="card">
+      <h3>RAG Release Verification</h3>
+      <p>Catch missing sources, stale documents and retrieval regressions before a release.</p>
+      <p class="small">Release pending. Evaluates ranked retrieval exports against judged queries. Answer evaluation requires a separate check.</p>
+      <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/rag-release-verification/output.json">Sample report</a></p>
+    </article>
+    <article class="card">
+      <h3>Demand vs Sell-through Monitor</h3>
+      <p>Find categories where search interest is rising faster than unit sales.</p>
+      <p class="small">Release pending. Requires compatible search-interest and sales exports with aligned periods.</p>
+      <p><a href="https://github.com/dataenginehq/dataengine-examples/blob/main/audits/demand-sell-through-monitor/output.csv">Sample report</a></p>
+    </article>
+  </div>
+  <p>For all three audits, see the <a href="https://github.com/dataenginehq/dataengine-examples/tree/main/audits">API, n8n and input guides</a>. Set your Apify account's General resource access to <strong>Restricted</strong> before submitting confidential data.</p>
   <div class="grid2">
     <div class="card">
       <h3>AI Crash Simulator</h3>
