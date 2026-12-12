@@ -63,3 +63,6 @@ pre { background: var(--band); padding: 14px 16px; border-radius: 6px; overflow-
 pre code { background: none; padding: 0; overflow-wrap: normal; }
 .cardtitle { font-size: 1.1rem; margin: 0 0 6px; }
 .cardtitle a { text-decoration: none; }
+
+.tool-group { margin-top: 28px; }
+.actor-icon { display: block; border-radius: 10px; margin-bottom: 12px; }
