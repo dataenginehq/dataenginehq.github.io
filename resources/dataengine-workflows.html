@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataEngine workflow examples for tenders, RAG and retail</title>
+<meta name="description" content="Six practical DataEngine examples. See how to shortlist tenders, check RAG releases, review supplier quotes and test n8n workflows.">
+<link rel="canonical" href="https://dataenginehq.github.io/resources/dataengine-workflows.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="../">DataEngine</a>
+  <nav><a href="./">Resources</a><a href="#partner">Partner inquiries</a></nav>
+</header>
+<main class="wrap">
+<section class="hero">
+  <h1>Six DataEngine workflows you can try</h1>
+  <p class="lead">Start with sample inputs and outputs, then use your own data for a decision you need to make again next week or at the next release. The linked examples use synthetic data.</p>
+</section>
+<div class="grid2">
+  <article class="card">
+    <h2 class="cardtitle">Shortlist EU tenders before the bid meeting</h2>
+    <p>Use Government Tender Intelligence to filter TED notices by country and CPV. Review new opportunities and amendments against the original notices. Start with one watchlist for the sectors you already serve.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/tree/main/monitor-and-extract/government-tender-intelligence">Sample results and n8n</a> · <a href="https://apify.com/dataengine/government-tender-intelligence">Open on Apify</a></p>
+  </article>
+  <article class="card">
+    <h2 class="cardtitle">Keep retrieval documents in sync</h2>
+    <p>Use RAG Knowledge Base Auto Sync to deliver Markdown updates and confirmed deletes. Review the operation list before applying it, then save the checkpoint after the downstream write succeeds.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/tree/main/monitor-and-extract/rag-knowledge-base-sync">Sample operations and n8n</a> · <a href="https://apify.com/dataengine/rag-knowledge-base-sync">Open on Apify</a></p>
+  </article>
+  <article class="card">
+    <h2 class="cardtitle">Check retrieval before a release</h2>
+    <p>Feed RAG Release Verification the ranked results and expected documents from a fixed query set. Review stale versions and missing hits before shipping a retriever or index change. Repeat against the same query set after the fix.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/tree/main/audits/rag-release-verification">Sample retrieval report</a> · <a href="https://apify.com/dataengine/rag-release-verification">Open on Apify</a></p>
+  </article>
+  <article class="card">
+    <h2 class="cardtitle">Catch duplicate writes in an n8n workflow</h2>
+    <p>Send an exported workflow to AI Crash Simulator. Inspect where retries and failure branches can repeat an order write or drop an event. Review the simulated findings before deploying the workflow.</p>
+    <p><a href="testing-n8n-workflows-for-failure.html">Synthetic order workflow walkthrough</a> · <a href="https://apify.com/dataengine/ai-crash-simulator">Open on Apify</a></p>
+  </article>
+  <article class="card">
+    <h2 class="cardtitle">Check the margin impact of a revised supplier quote</h2>
+    <p>Use Supplier Margin Impact to compare two quotes by SKU and pack size. Review the products with the largest projected gross-profit loss before accepting the change. Start with one category and repeat when the supplier sends a revision.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/tree/main/audits/supplier-margin-impact">Sample quote comparison</a> · <a href="https://apify.com/dataengine/supplier-margin-impact">Open on Apify</a></p>
+  </article>
+  <article class="card">
+    <h2 class="cardtitle">Check whether rising search interest shows up in sales</h2>
+    <p>Use Demand vs Sell-through Monitor to compare Google Trends exports with category sales. Bring the result to a weekly merchandising review as a signal to investigate alongside stock and promotions.</p>
+    <p><a href="https://github.com/dataenginehq/dataengine-examples/tree/main/audits/demand-sell-through-monitor">Sample demand report</a> · <a href="https://apify.com/dataengine/demand-sell-through-monitor">Open on Apify</a></p>
+  </article>
+</div>
+<section class="band" id="partner">
+  <h2>Try a workflow on one customer project</h2>
+  <p>If you advise bid teams, implement n8n or support retail operations, tell us which decision your client repeats and what export they already have. Start with the corresponding synthetic example. Keep customer files and credentials out of the first email. Paid Actor usage is billed through Apify.</p>
+  <p><a href="mailto:dataenginehq@gmail.com?subject=DataEngine%20workflow%20inquiry">Ask about a workflow</a> · <a href="mailto:dataenginehq@gmail.com?subject=DataEngine%20partner%20inquiry">Discuss a partnership</a></p>
+</section>
+</main>
+<footer class="wrap foot">
+  <p>© 2026 DataEngine · <a href="../">Home</a> · <a href="../privacy.html">Privacy</a></p>
+</footer>
+</body>
+</html>
